@@ -1,0 +1,347 @@
+
+tadqiq-almanaseeb.html
+
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تدقيق المناسيب</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<style>
+:root{color-scheme:light;--bg:#f2f6f7;--card:#fff;--ink:#12303a;--mute:#5c737b;--line:#cfdde1;--acc:#0b6e7f;--bad:#ffe08a}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1c21;--card:#172a31;--ink:#e6f0f2;--mute:#9db4bb;--line:#2d464e;--acc:#3aaec0;--bad:#6b5310}}
+body{margin:0;padding:24px;background:var(--bg);color:var(--ink);font:15px/1.6 Tahoma,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:auto}
+h1{margin:0 0 4px}p{color:var(--mute);margin:0 0 16px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+label{display:grid;gap:4px;font-size:13px}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+input[type=number]{width:90px}
+button{background:var(--acc);border-color:var(--acc);color:#fff;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button.alt{background:var(--card);color:var(--ink);border-color:var(--line)}
+#status{margin:14px 0;font-weight:bold}
+#summary{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:14px}
+.sum{background:var(--card);border:2px solid var(--line);border-radius:8px;padding:10px;max-height:150px;overflow:auto}
+.sum.on{border-color:var(--acc)}
+.sum h3{margin:0 0 6px;font-size:15px;cursor:pointer}
+.chip{display:inline-block;margin:2px;padding:1px 8px;font-size:12px;border:0;border-radius:10px;color:#222;background:#ffe08a;direction:ltr}
+.chip.fixed,td.fixed{background:#b7e4b0!important;color:#222}
+.chip.keep,td.keep{background:#c5dcf5!important;color:#222}
+#grid{overflow:auto;max-height:70vh;background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:240px}
+table{border-collapse:collapse;font-size:13px}
+th,td{border:1px solid var(--line);padding:3px 8px;white-space:nowrap;min-width:60px;height:22px}
+th{position:sticky;top:0;background:var(--bg);color:var(--mute);z-index:2}
+th.r{position:sticky;inset-inline-start:0;top:auto;z-index:1;min-width:34px}
+td.bad{background:#ffe08a!important;color:#222;font-weight:bold;cursor:pointer;outline:2px solid #e0a100;outline-offset:-2px}
+td.sel{outline:3px solid #d6336c}
+#panel{position:fixed;bottom:0;left:0;right:0;max-height:55vh;overflow:auto;background:var(--card);border-top:3px solid var(--acc);padding:12px 24px;z-index:5}
+#panel[hidden]{display:none}
+#panel button{margin:4px}
+.ctx{direction:ltr;text-align:right;font-size:12px;color:var(--mute);margin:4px 0}
+.ctx b{color:#222;background:#ffe08a;padding:0 4px}
+/* المظهر */
+:root{--bg:#eef4f7;--card:#fff;--ink:#0d2b3e;--mute:#587283;--line:#d3e2ea;--acc:#0a7ea4}
+@media (prefers-color-scheme:dark){:root{--bg:#0a1a26;--card:#112737;--ink:#e4f1f7;--mute:#93b0c0;--line:#264558;--acc:#2aa9d2}}
+body{padding:0;font-family:Cairo,Tahoma,sans-serif}
+header{background:linear-gradient(160deg,#063a5b,#0a7ea4);color:#fff;padding:28px 24px 64px;position:relative}
+header>div{max-width:1100px;margin:auto;display:flex;gap:18px;align-items:center}
+.gauge{width:18px;height:86px;border:2px solid #fff;border-radius:3px;background:repeating-linear-gradient(#fff 0 9px,#d64545 9px 18px)}
+header h1{font-size:34px;font-weight:800;line-height:1.3}
+header p{color:#cfeaf5;margin:0}
+main{padding:0 16px;margin-top:-40px;position:relative}
+.bar{border-radius:14px;box-shadow:0 8px 24px #06304a1f}
+#drop{flex:1 1 100%;text-align:center;border:2px dashed var(--acc);border-radius:12px;padding:22px;cursor:pointer;font-size:17px;font-weight:600}
+#drop.over{background:#0a7ea422}
+#drop input{position:absolute;opacity:0;width:1px}
+#drop:focus-within{outline:3px solid var(--acc)}
+#drop small{display:block;font-weight:400;color:var(--mute)}
+details{flex:1}summary{cursor:pointer;color:var(--mute)}
+details div{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:10px}
+button{border-radius:10px;font-weight:600;padding:7px 18px}
+input,select{border-radius:10px}
+#stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+#stats div{flex:1;min-width:130px;background:var(--card);border-radius:12px;padding:10px 16px;border-inline-start:5px solid var(--acc)}
+#stats b{display:block;font-size:28px;line-height:1.3}
+.sum{border-width:1px;border-radius:12px}
+.sum.on{border:2px solid var(--acc);box-shadow:0 6px 18px #0a7ea433}
+#grid{border-radius:12px}
+th{font-weight:600}
+#panel{border-radius:18px 18px 0 0;box-shadow:0 -10px 30px #0004}
+</style>
+</head>
+<body>
+<header><div><span class="gauge" aria-hidden="true"></span><div>
+<h1>تدقيق المناسيب</h1>
+<p>راجع قراءات كل الشيتات وصحّحها. ملفك بيفضل على جهازك.</p></div></div></header>
+<main>
+<div class="bar">
+  <label id="drop">اسحب ملف الإكسيل هنا أو دوس للاختيار
+    <small>xlsx, xls, xlsm, xlsb, ods, csv</small>
+    <input type="file" id="file" accept=".xlsx,.xls,.xlsm,.xlsb,.xltx,.xlt,.ods,.csv"></label>
+  <details><summary>إعدادات الفحص</summary><div>
+    <label>اتجاه المقارنة<select id="dir"><option value="col">كل عمود لوحده</option><option value="row">كل صف لوحده</option></select></label>
+    <label>الحساسية (أقل = أدق)<input type="number" id="k" value="3.5" step="0.5" min="1"></label>
+    <label>أقل فرق يحتاج مراجعة %<input type="number" id="pct" value="2" step="0.5" min="0"></label>
+  </div></details>
+  <button id="run" disabled>أعد الفحص</button>
+</div>
+<div id="status">اختار ملف علشان تبدأ.</div>
+<div id="stats"></div>
+<div id="summary"></div>
+<div class="bar"><button id="save" disabled>نزّل الملف بقراراتك</button></div>
+<div id="grid" style="margin-top:12px"></div>
+<div id="panel" hidden></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let buffer, fileName, book, found = [], current = '', selected = -1;
+const median = a => { const s=[...a].sort((x,y)=>x-y), m=s.length>>1; return s.length%2 ? s[m] : (s[m-1]+s[m])/2; };
+const decimals = n => { const s=String(+n.toPrecision(12)); return s.includes('.') ? s.split('.')[1].length : 0; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// يقبل الأرقام العادية والمكتوبة كنص أو بالأرقام العربية
+function toNumber(v){
+  if (v && typeof v === 'object' && 'result' in v) v = v.result;
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  if (typeof v !== 'string') return null;
+  const t = v.trim().replace(/[٠-٩]/g, d => d.charCodeAt(0)-1632).replace('٫','.');
+  return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : null;
+}
+// خط اتجاه مقاوم للقيم البعيدة (Theil-Sen) علشان الأرقام المتزايدة أو المتناقصة
+function check(series, i, k, pct){
+  const near = [];
+  for (let j=Math.max(0,i-10); j<=Math.min(series.length-1,i+10); j++)
+    if (j!==i) near.push([j-i, series[j].n]);
+  if (near.length < 4) return null;
+  const slopes = [];
+  near.forEach((p,a) => near.slice(a+1).forEach(q => slopes.push((q[1]-p[1])/(q[0]-p[0]))));
+  const slope = median(slopes);
+  const pred = median(near.map(p => p[1]-slope*p[0]));
+  const spread = 1.4826 * median(near.map(p => Math.abs(p[1]-pred-slope*p[0])));
+  const dec = Math.min(6, median(near.map(p => decimals(p[1]))) | 0);
+  const limit = Math.max(k*spread, Math.abs(pred)*pct/100, 3*Math.pow(10,-dec));
+  const x = series[i].n;
+  if (Math.abs(x-pred) <= limit) return null;
+  // نفس السياق: فيه على الأقل رقمين من الجيران قريبين منه
+  const tol = Math.max(spread, Math.abs(x)*pct/200);
+  if (near.filter(p => Math.abs(p[1]-x) <= tol).length >= 2) return null;
+  return { pred, limit, dec };
+}
+function permutations(s){
+  if (s.length < 2) return [s];
+  const out = new Set();
+  for (let i=0;i<s.length;i++)
+    permutations(s.slice(0,i)+s.slice(i+1)).forEach(r => out.add(s[i]+r));
+  return [...out];
+}
+function suggest(x, {pred, limit, dec}){
+  const sign = x<0 ? -1 : 1;
+  const text = String(+Math.abs(x).toPrecision(12));
+  const digits = text.replace('.',''), point = text.indexOf('.');
+  const list = [], seen = new Set([x]);
+  const add = (v, why, rank) => {
+    if (!seen.has(v) && Math.abs(v-pred) <= limit){ seen.add(v); list.push({v, why, rank}); }
+  };
+  const place = (d, p) => sign * Number(p<0 ? d : d.slice(0,p)+'.'+d.slice(p));
+  if (digits.length <= 7){
+    const swaps = new Set([[...digits].reverse().join('')]);
+    for (let i=0;i<digits.length-1;i++)
+      swaps.add(digits.slice(0,i)+digits[i+1]+digits[i]+digits.slice(i+2));
+    permutations(digits).forEach(d => add(place(d,point), 'أرقام متشقلبة', swaps.has(d)?1:2));
+  }
+  for (let p=1;p<=digits.length;p++) add(place(digits, p===digits.length?-1:p), 'مكان العلامة العشرية', 3);
+  list.sort((a,b) => a.rank-b.rank || Math.abs(a.v-pred)-Math.abs(b.v-pred));
+  const best = list.slice(0,3);
+  best.push({ v:Number(pred.toFixed(dec)), why:'محسوب من الجيران' });
+  return best;
+}
+async function load(){
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(buffer);
+  return wb;
+}
+async function run(){
+  $('status').textContent = 'جاري الفحص…';
+  try {
+    const wb = book = await load(), byRow = $('dir').value === 'row';
+    const k = +$('k').value || 3.5, pct = Math.max(0, +$('pct').value || 0);
+    let total = 0;
+    found = [];
+    wb.eachSheet(ws => {
+      const lines = new Map();
+      ws.eachRow((row,r) => row.eachCell((cell,c) => {
+        if (cell.isMerged && cell.master.address !== cell.address) return;
+        const n = toNumber(cell.value);
+        if (n === null) return;
+        const key = byRow ? r : c;
+        if (!lines.has(key)) lines.set(key, []);
+        lines.get(key).push({ n, address:cell.address, formula:!!cell.formula || !!cell.value?.sharedFormula });
+        total++;
+      }));
+      lines.forEach(series => series.forEach((item,i) => {
+        const res = check(series, i, k, pct);
+        if (!res) return;
+        found.push({ sheet:ws.name, ...item, options:suggest(item.n,res),
+          before:series.slice(Math.max(0,i-10),i).map(s=>s.n),
+          after:series.slice(i+1,i+11).map(s=>s.n) });
+      }));
+    });
+    current = (found[0] || {}).sheet || wb.worksheets[0].name;
+    selected = -1; $('panel').hidden = true;
+    render();
+    $('save').disabled = false;
+    $('status').textContent = `اتفحص ${total} رقم، منهم ${found.length} يحتاج مراجعة.`;
+  } catch (e) {
+    $('status').textContent = 'الملف مش بيتقرا. اتأكد إنه ملف إكسيل سليم ومش محمي بكلمة سر.';
+    console.error(e);
+  }
+}
+const state = f => !f.decision ? 'bad' : f.decision.keep ? 'keep' : 'fixed';
+const colName = c => c>26 ? colName(Math.floor((c-1)/26))+colName((c-1)%26+1) : String.fromCharCode(64+c);
+const colNum = l => [...l].reduce((n,ch) => n*26 + ch.charCodeAt(0)-64, 0);
+function render(){ renderSummary(); renderGrid(); }
+function renderSummary(){
+  const done = found.filter(f => f.decision).length;
+  $('stats').innerHTML = [['شيتات', book.worksheets.length], ['قراءات تحتاج مراجعة', found.length], ['تمت مراجعتها', done], ['باقي', found.length-done]]
+    .map(([t,n]) => `<div>${t}<b>${n}</b></div>`).join('');
+  $('summary').innerHTML = book.worksheets.map((ws,w) => {
+    const list = found.map((f,i) => ({f,i})).filter(o => o.f.sheet === ws.name);
+    const left = list.filter(o => !o.f.decision).length;
+    return `<div class="sum ${ws.name===current?'on':''}"><h3 data-sheet="${w}">${esc(ws.name)}: ${list.length ? `${list.length} للمراجعة، باقي ${left}` : 'سليم'}</h3>
+      ${list.map(o => `<button class="chip ${state(o.f)}" data-i="${o.i}">${o.f.address} = ${o.f.n}</button>`).join('')}</div>`;
+  }).join('');
+}
+function shown(cell){
+  let v = cell.value;
+  if (v && typeof v === 'object' && (v.formula || v.sharedFormula)) v = v.result;
+  if (v === null || v === undefined) return '';
+  if (v instanceof Date) return v.toLocaleDateString('en-GB', {timeZone:'UTC'});
+  if (typeof v === 'number') return +v.toPrecision(12);
+  if (v.richText) return v.richText.map(t => t.text).join('');
+  return v.text ?? v.error ?? v;
+}
+function renderGrid(){
+  const ws = book.getWorksheet(current), flags = new Map();
+  found.forEach((f,i) => { if (f.sheet === current) flags.set(f.address, i); });
+  const span = new Map(), hidden = new Set();
+  (ws.model.merges || []).forEach(range => {
+    const [a,b] = range.split(':').map(x => x.match(/([A-Z]+)(\d+)/));
+    const c1=colNum(a[1]), c2=colNum(b[1]), r1=+a[2], r2=+b[2];
+    for (let r=r1;r<=r2;r++) for (let c=c1;c<=c2;c++) hidden.add(colName(c)+r);
+    hidden.delete(a[0]);
+    span.set(a[0], `rowspan="${r2-r1+1}" colspan="${c2-c1+1}"`);
+  });
+  const lastFlag = Math.max(0, ...[...flags.keys()].map(a => +a.match(/\d+/)[0]));
+  const rows = Math.max(lastFlag, Math.min(ws.rowCount, 2000)), cols = ws.columnCount;
+  let html = '<table><tr><th></th>';
+  for (let c=1;c<=cols;c++) html += `<th style="min-width:${Math.round((ws.getColumn(c).width||9)*7)}px">${colName(c)}</th>`;
+  for (let r=1;r<=rows;r++){
+    html += `</tr><tr><th class="r">${r}</th>`;
+    for (let c=1;c<=cols;c++){
+      const ad = colName(c)+r;
+      if (hidden.has(ad)) continue;
+      const cell = ws.getCell(ad), i = flags.get(ad), f = found[i];
+      const argb = cell.fill?.fgColor?.argb;
+      let css = argb && cell.fill.pattern !== 'none' ? `background:#${argb.slice(-6)};color:#222;` : '';
+      if (cell.font?.bold) css += 'font-weight:bold';
+      const val = f?.decision && !f.decision.keep ? f.decision.value : shown(cell);
+      html += `<td ${span.get(ad)||''} style="${css}" ${f ? `class="${state(f)} ${i===selected?'sel':''}" data-i="${i}" tabindex="0"` : ''}>${esc(val)}</td>`;
+    }
+  }
+  $('grid').dir = ws.views?.[0]?.rightToLeft ? 'rtl' : 'ltr';
+  $('grid').innerHTML = html + '</tr></table>' + (ws.rowCount > rows ? `<p>معروض أول ${rows} صف.</p>` : '');
+}
+function open(i){
+  selected = i;
+  const f = found[i];
+  current = f.sheet;
+  render();
+  $('panel').hidden = false;
+  $('panel').innerHTML = `<b>${esc(f.sheet)} ، خلية <bdi>${f.address}</bdi> ، القيمة ${f.n}</b>
+    <div class="ctx">${f.before.join(' , ')} <b>${f.n}</b> ${f.after.join(' , ')}</div>
+    ${f.formula ? '<div>الخلية فيها معادلة، عدّلها من الإكسيل.</div>' :
+      f.options.map(o => `<button data-v="${o.v}">${o.v} (${o.why})</button>`).join('') +
+      '<br><input id="custom" type="number" step="any" placeholder="رقم من عندك"><button id="use">استخدمه</button>'}
+    <button class="alt" data-act="keep">الرقم صح، سيبه</button>
+    <button class="alt" data-act="undo">تراجع عن القرار</button>
+    <button class="alt" data-act="next">التالي</button>
+    <button class="alt" data-act="close">إغلاق</button>`;
+  document.querySelector('td.sel')?.scrollIntoView({block:'nearest', inline:'nearest'});
+}
+function next(){
+  const order = found.map((_,j) => (selected+1+j) % found.length);
+  const j = order.find(j => !found[j].decision);
+  if (j !== undefined) return open(j);
+  $('panel').hidden = true; render();
+  $('status').textContent = 'خلصت كل الأرقام. نزّل الملف.';
+}
+function decide(d){ found[selected].decision = d; next(); }
+$('summary').onclick = e => {
+  const t = e.target;
+  if (t.dataset.i) open(+t.dataset.i);
+  else if (t.dataset.sheet) { current = book.worksheets[+t.dataset.sheet].name; selected = -1; $('panel').hidden = true; render(); }
+};
+$('grid').onclick = e => { const td = e.target.closest('td[data-i]'); if (td) open(+td.dataset.i); };
+$('grid').onkeydown = e => { if (e.key === 'Enter' && e.target.dataset.i) open(+e.target.dataset.i); };
+$('panel').onclick = e => {
+  const t = e.target;
+  if (t.dataset.v) decide({value:+t.dataset.v});
+  else if (t.id === 'use' && $('custom').value !== '') decide({value:+$('custom').value});
+  else if (t.dataset.act === 'keep') decide({keep:true});
+  else if (t.dataset.act === 'undo') { found[selected].decision = null; open(selected); }
+  else if (t.dataset.act === 'next') next();
+  else if (t.dataset.act === 'close') { $('panel').hidden = true; selected = -1; render(); }
+};
+async function save(){
+  const wb = await load();
+  found.forEach(f => {
+    if (f.decision?.keep) return;
+    const cell = wb.getWorksheet(f.sheet).getCell(f.address), d = f.decision;
+    if (d) { cell.value = d.value; cell.note = `القيمة القديمة: ${f.n}`; }
+    else cell.note = `يحتاج مراجعة. المقترح: ${f.options.map(o=>o.v).join(' أو ')}`;
+    cell.style = { ...cell.style, fill:{ type:'pattern', pattern:'solid', fgColor:{ argb: d?'FFB7E4B0':'FFFFE08A' } } };
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()]));
+  a.download = 'معدل-' + fileName.replace(/\.[^.]+$/,'') + '.xlsx';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+// أي صيغة غير xlsx بتتحول لـ xlsx في الذاكرة قبل الفحص
+async function openFile(f){
+  if (!f) return;
+  $('status').textContent = 'جاري فتح الملف…';
+  try {
+    let data = await f.arrayBuffer();
+    if (!/\.(xlsx|xlsm|xltx)$/i.test(f.name)) {
+      const opts = { cellStyles:true, cellNF:true };
+      let wb;
+      if (/\.csv$/i.test(f.name)) {
+        let text = new TextDecoder('utf-8').decode(data);
+        if (text.includes('\uFFFD')) text = new TextDecoder('windows-1256').decode(data);
+        wb = XLSX.read(text, { ...opts, type:'string' });
+      } else wb = XLSX.read(data, opts);
+      data = XLSX.write(wb, { ...opts, type:'array', bookType:'xlsx' });
+    }
+    buffer = data; fileName = f.name;
+    $('run').disabled = false;
+    await run();
+  } catch (e) {
+    $('status').textContent = 'الملف مش بيتقرا. اتأكد إنه ملف إكسيل سليم ومش محمي بكلمة سر.';
+    console.error(e);
+  }
+}
+$('file').onchange = e => openFile(e.target.files[0]);
+$('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); };
+$('drop').ondragleave = () => $('drop').classList.remove('over');
+$('drop').ondrop = e => { e.preventDefault(); $('drop').classList.remove('over'); openFile(e.dataTransfer.files[0]); };
+$('run').onclick = run;
+$('save').onclick = save;
+</script>
+</body>
+</html>
+صفحة 10 من 11 صفحة 11 من 11
